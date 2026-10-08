@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="413" height="180" viewBox="0 0 1377 600" role="img" aria-label="WDT">
+  <title>WDT: WSL Developer Tools</title>
+  <style>
+    .green { stop-color: #9ece6a; }
+    .cyan { stop-color: #7dcfff; }
+    .magenta { stop-color: #bb9af7; }
+    @media (prefers-color-scheme: light) {
+      .green { stop-color: #3f7a16; }
+      .cyan { stop-color: #0b6e8c; }
+      .magenta { stop-color: #7b3fb5; }
+    }
+  </style>
+  <linearGradient id="gradient" gradientUnits="userSpaceOnUse" x1="-30.5" y1="173.2" x2="1407.5" y2="426.8">
+    <stop offset="0" class="green"/>
+    <stop offset="0.5" class="cyan"/>
+    <stop offset="1" class="magenta"/>
+  </linearGradient>
+  <path fill="url(#gradient)" d="M0 0h102v400h-102zM102 41h34.5v5h-34.5zM131.5 41h5v359h-5zM102 54h21.5v5h-21.5zM118.5 54h5v346h-5zM357 0h102v400h-102zM459 41h34.5v5h-34.5zM488.5 41h5v418h-5zM459 54h21.5v5h-21.5zM475.5 54h5v392h-5zM510 0h306v100h-306zM816 41h34.5v5h-34.5zM845.5 41h5v59h-5zM816 54h21.5v5h-21.5zM832.5 54h5v46h-5zM918 0h408v100h-408zM1326 41h34.5v5h-34.5zM1355.5 41h5v118h-5zM1326 54h21.5v5h-21.5zM1342.5 54h5v92h-5zM510 100h102v400h-102zM628.5 141h136.5v5h-136.5zM628.5 141h5v259h-5zM641.5 154h123.5v5h-123.5zM641.5 154h5v246h-5zM765 100h102v300h-102zM867 141h34.5v5h-34.5zM896.5 141h5v318h-5zM867 154h21.5v5h-21.5zM883.5 154h5v292h-5zM934.5 154h136.5v5h-136.5zM934.5 100h5v59h-5zM947.5 141h123.5v5h-123.5zM947.5 100h5v46h-5zM1071 100h102v400h-102zM1189.5 141h158v5h-158zM1189.5 141h5v405h-5zM1202.5 154h158v5h-158zM1202.5 154h5v405h-5zM204 200h51v200h-51zM255 241h34.5v5h-34.5zM284.5 241h5v59h-5zM255 254h21.5v5h-21.5zM271.5 254h5v46h-5zM153 300h51v200h-51zM255 300h51v200h-51zM306 341h34.5v5h-34.5zM335.5 341h5v59h-5zM306 354h21.5v5h-21.5zM322.5 354h5v46h-5zM16.5 454h34.5v5h-34.5zM16.5 400h5v59h-5zM29.5 441h21.5v5h-21.5zM29.5 400h5v46h-5zM51 400h102v100h-102zM220.5 441h34.5v5h-34.5zM220.5 441h5v105h-5zM233.5 454h21.5v5h-21.5zM233.5 454h5v105h-5zM306 400h102v100h-102zM424.5 441h56v5h-56zM424.5 441h5v105h-5zM437.5 454h56v5h-56zM437.5 454h5v105h-5zM612 400h204v100h-204zM832.5 441h56v5h-56zM832.5 441h5v105h-5zM845.5 454h56v5h-56zM845.5 454h5v105h-5zM67.5 554h171v5h-171zM67.5 500h5v59h-5zM80.5 541h145v5h-145zM80.5 500h5v46h-5zM271.5 554h171v5h-171zM271.5 500h5v59h-5zM284.5 541h145v5h-145zM284.5 500h5v46h-5zM526.5 554h324v5h-324zM526.5 500h5v59h-5zM539.5 541h298v5h-298zM539.5 500h5v46h-5zM1087.5 554h120v5h-120zM1087.5 500h5v59h-5zM1100.5 541h94v5h-94zM1100.5 500h5v46h-5z"/>
+</svg>

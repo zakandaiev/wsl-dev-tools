@@ -1,0 +1,5 @@
+.wdt/
+modules/*
+!modules/.gitkeep
+config.json
+compose.override.yaml

@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# wdt (WSL Developer Tools): turns the modules in config.json into Docker Compose services and runs
+# them in Docker inside WSL 2. This entry point runs inside WSL (wdt.cmd invokes it from Windows)
+# and sources the implementation from core/. README.md documents every command and config key.
+
+# Under Git Bash, re-run inside WSL the same way wdt.cmd does.
+case $(uname -s) in
+  MINGW* | MSYS* | CYGWIN*)
+    cd -- "$(dirname -- "$0")" || exit 1
+    MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' exec wsl.exe --cd "$(cygpath -w "$PWD")" --exec bash ./wdt "$@"
+    ;;
+esac
+
+set -Eeuo pipefail
+# Command substitutions inherit errexit, so a failure inside $(...), e.g. in make_plan, stops it.
+shopt -s inherit_errexit
+
+ROOT=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd -P)
+PROJECT=wdt
+CONFIG=$ROOT/config.json
+EXAMPLE=$ROOT/config.example.json
+GENERATED=$ROOT/.wdt/compose.json
+DASHBOARD=$ROOT/dashboard/compose.yaml
+OVERRIDE=$ROOT/compose.override.yaml
+HOST=127.0.0.1
+TASK=wsl-dev-tools
+DOCS=https://github.com/zakandaiev/wsl-dev-tools/blob/main/README.md
+
+source "$ROOT/core/output.sh"
+source "$ROOT/core/requirements.sh"
+source "$ROOT/core/windows.sh"
+source "$ROOT/core/ini.sh"
+source "$ROOT/core/config.sh"
+source "$ROOT/core/compose.sh"
+source "$ROOT/core/ports.sh"
+source "$ROOT/core/status.sh"
+source "$ROOT/core/commands.sh"
+source "$ROOT/core/install.sh"
+source "$ROOT/core/autostart.sh"
+
+main() {
+  local command=${1:-help}
+  (($#)) && shift
+  case $command in
+    install) cmd_install "$@" ;;
+    config) cmd_config "$@" ;;
+    apply) cmd_apply "$@" ;;
+    start) cmd_start "$@" ;;
+    stop) cmd_stop "$@" ;;
+    status) cmd_status "$@" ;;
+    logs) cmd_logs "$@" ;;
+    open) cmd_open "$@" ;;
+    update) cmd_update "$@" ;;
+    down) cmd_down "$@" ;;
+    purge) cmd_purge "$@" ;;
+    autostart) cmd_autostart "$@" ;;
+    compose) cmd_compose "$@" ;;
+    help | -h | --help) cmd_help ;;
+    *)
+      fail "unknown command: $command, see wdt help"
+      exit 2
+      ;;
+  esac
+}
+
+main "$@"

@@ -1,0 +1,141 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WSL Developer Tools config",
+  "type": "object",
+  "required": [
+    "modules"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "dashboard": {
+      "description": "The built-in dashboard: nginx serves dashboard/index.html and config.json straight from this folder, see dashboard/compose.yaml.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "description": "false turns the dashboard off.",
+          "type": "boolean",
+          "default": true
+        },
+        "port": {
+          "description": "Port of the dashboard on Windows: http://127.0.0.1:<port>.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "default": 7000
+        }
+      }
+    },
+    "modules": {
+      "description": "Services to run. The key is the module name: lowercase letters, digits and -. The container is wdt-<name>, and other modules reach it at the host name <name>.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9-]*$",
+        "not": {
+          "const": "dashboard"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/module"
+      }
+    }
+  },
+  "definitions": {
+    "module": {
+      "type": "object",
+      "required": [
+        "image"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "description": "false turns the module off: apply removes its container and keeps its data.",
+          "type": "boolean",
+          "default": true
+        },
+        "image": {
+          "description": "Docker image with a tag, e.g. \"postgres:18\". Pin the tag that runs in production.",
+          "type": "string",
+          "examples": [
+            "mariadb:12",
+            "postgres:18",
+            "redis:8-alpine"
+          ]
+        },
+        "ports": {
+          "description": "\"<port on Windows>:<port in the container>\", always bound to 127.0.0.1, without templates. The first one is the main port: {port} in templates and the link on the dashboard.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,4}:[1-9][0-9]{0,4}(/(tcp|udp))?$"
+          }
+        },
+        "env": {
+          "description": "Environment variables of the container; the image's page on Docker Hub lists them. Values can use templates like {mariadb.env.MARIADB_ROOT_PASSWORD}, and {windows} for the address at which containers reach Windows; write \\\\{ in JSON to keep text like {1..10} from being read as a template; other braces need no escape. Put a number in quotes when its digits matter, e.g. \"1.10\": as a JSON number, 1.10 may become 1.1.",
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "command": {
+          "description": "Replaces the image's command. A string is split into arguments at spaces, and quotes keep an argument with spaces together; nothing else is special, there is no shell. A list gives the arguments as they are.",
+          "type": [
+            "string",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "data": {
+          "description": "Path in the container that is kept in the volume wdt_<name>_data: the folder the image keeps its data in, e.g. \"/var/lib/mysql\" (its VOLUME, as the image's page on Docker Hub lists it). It survives restarts and apply; only purge deletes it.",
+          "type": "string",
+          "pattern": "^/"
+        },
+        "files": {
+          "description": "Read-only mounts of files or folders: a path in the repo (e.g. modules/<name>/init.sql), on Windows (D:/Pictures) or in WSL (/home/...) → a path in the container. The source must exist. A target that ends with :rw is mounted read-write.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^/[^:]*(:(ro|rw))?$"
+          }
+        },
+        "healthcheck": {
+          "description": "Shell command in the container that exits with 0 while the service works. wdt status and the dashboard show the result.",
+          "type": "string"
+        },
+        "needs": {
+          "description": "Modules this one depends on: they start first, and the dashboard lists this module as using them.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "snippets": {
+          "description": "Connection settings for the dashboard, with copy buttons. Templates: {host}, {port}, {name}, {env.NAME}, {<module>.env.NAME}, {<module>.port}; filters |url, |env, |php.",
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "compose": {
+          "description": "Any other Docker Compose service fields, merged over the ones wdt makes: objects merge key by key, and volumes, ports, environment and labels add to wdt's. The way to do anything the keys above don't cover.",
+          "type": "object"
+        }
+      }
+    }
+  }
+}

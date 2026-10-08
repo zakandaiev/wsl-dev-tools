@@ -1,0 +1,91 @@
+{
+  "$schema": "./config.schema.json",
+  "dashboard": {
+    "enabled": true,
+    "port": 7000
+  },
+  "modules": {
+    "mariadb": {
+      "enabled": true,
+      "image": "mariadb:12",
+      "ports": [
+        "3306:3306"
+      ],
+      "env": {
+        "MARIADB_ROOT_PASSWORD": "root",
+        "MARIADB_AUTO_UPGRADE": "1"
+      },
+      "data": "/var/lib/mysql",
+      "healthcheck": "healthcheck.sh --connect --innodb_initialized",
+      "snippets": {
+        "uri": "mysql://root:{env.MARIADB_ROOT_PASSWORD|url}@{host}:{port}",
+        ".env": [
+          "DB_CONNECTION=mysql",
+          "DB_HOST={host}",
+          "DB_PORT={port}",
+          "DB_USERNAME=root",
+          "DB_PASSWORD={env.MARIADB_ROOT_PASSWORD|env}"
+        ],
+        "shell": "wdt compose exec {name} mariadb -uroot -p"
+      }
+    },
+    "phpmyadmin": {
+      "enabled": true,
+      "image": "phpmyadmin:5",
+      "ports": [
+        "8080:80"
+      ],
+      "env": {
+        "PMA_HOST": "mariadb",
+        "PMA_USER": "root",
+        "PMA_PASSWORD": "{mariadb.env.MARIADB_ROOT_PASSWORD}",
+        "UPLOAD_LIMIT": "1G"
+      },
+      "needs": [
+        "mariadb"
+      ]
+    },
+    "redis": {
+      "enabled": true,
+      "image": "redis:8-alpine",
+      "ports": [
+        "6379:6379"
+      ],
+      "env": {
+        "REDIS_USER": "admin",
+        "REDIS_PASSWORD": "admin"
+      },
+      "command": "redis-server --appendonly yes --user default off --user {env.REDIS_USER} on >{env.REDIS_PASSWORD} ~* &* +@all",
+      "data": "/data",
+      "healthcheck": "redis-cli --user \"$REDIS_USER\" --pass \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG",
+      "snippets": {
+        "uri": "redis://{env.REDIS_USER|url}:{env.REDIS_PASSWORD|url}@{host}:{port}",
+        ".env": [
+          "REDIS_HOST={host}",
+          "REDIS_PORT={port}",
+          "REDIS_USERNAME={env.REDIS_USER|env}",
+          "REDIS_PASSWORD={env.REDIS_PASSWORD|env}"
+        ],
+        "shell": "wdt compose exec {name} redis-cli --user {env.REDIS_USER} --askpass"
+      }
+    },
+    "redisinsight": {
+      "enabled": true,
+      "image": "redis/redisinsight:latest",
+      "ports": [
+        "5540:5540"
+      ],
+      "env": {
+        "RI_REDIS_HOST": "redis",
+        "RI_REDIS_ALIAS": "wdt",
+        "RI_REDIS_USERNAME": "{redis.env.REDIS_USER}",
+        "RI_REDIS_PASSWORD": "{redis.env.REDIS_PASSWORD}",
+        "RI_ACCEPT_TERMS_AND_CONDITIONS": "true"
+      },
+      "data": "/data",
+      "needs": [
+        "redis"
+      ]
+    }
+  }
+}

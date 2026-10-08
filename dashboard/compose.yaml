@@ -1,0 +1,38 @@
+# The built-in dashboard. wdt adds this file to the Compose project unless config.json has
+# "dashboard": { "enabled": false }, and sets WDT_ROOT (the repo path in WSL) and
+# WDT_DASHBOARD_PORT (from config.json).
+#
+# Nothing is copied into WSL: Windows drives appear in WSL as /mnt/<drive>/..., so Docker mounts
+# the repo folder straight into the container. nginx serves dashboard/index.html and config.json
+# from it, so the page always shows the config as it is on disk.
+services:
+  dashboard:
+    image: nginx:stable-alpine
+    container_name: wdt-dashboard
+    restart: always
+    # nginx reads its config from the repo folder too, so a restart picks up changes to it.
+    command: ["nginx", "-c", "/srv/wdt/dashboard/nginx.conf", "-g", "daemon off;"]
+    ports:
+      - 127.0.0.1:${WDT_DASHBOARD_PORT:?this file is for wdt apply}:80
+    volumes:
+      # The repo folder, read-only: dashboard/, config.json and config.example.json come from it.
+      - ${WDT_ROOT:?this file is for wdt apply}:/srv/wdt:ro
+      # Lets nginx read the wdt containers' state; dashboard/nginx.conf passes only one fixed call.
+      - /var/run/docker.sock:/var/run/docker.sock
+    labels:
+      wdt.dashboard: "true"
+    # Separate network: module containers cannot reach the config passwords or the Docker API here.
+    networks:
+      - dashboard
+    logging:
+      driver: local
+    healthcheck:
+      test: wget -q --spider http://127.0.0.1/ || exit 1
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 1m
+      start_interval: 1s
+
+networks:
+  dashboard: {}
