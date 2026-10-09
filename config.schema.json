@@ -100,7 +100,7 @@
           "pattern": "^/"
         },
         "files": {
-          "description": "Read-only mounts of files or folders: a path in the repo (e.g. modules/<name>/init.sql), on Windows (D:/Pictures) or in WSL (/home/...) → a path in the container. The source must exist. A target that ends with :rw is mounted read-write.",
+          "description": "Read-only mounts of files or folders: a path in the repo (e.g. modules/<name>/init.sql), on Windows (D:/Pictures) or in WSL (/home/...) → a path in the container, like -v <source>:<path> in Docker Hub examples. The source must exist. A target that ends with :rw is mounted read-write.",
           "type": "object",
           "additionalProperties": {
             "type": "string",

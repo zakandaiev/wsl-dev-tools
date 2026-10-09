@@ -4,7 +4,7 @@
 
 # WSL Developer Tools
 
-Local development services for Windows 11, such as MariaDB, Redis, phpMyAdmin, etc., running in Docker inside WSL 2. It is a lightweight alternative to all-in-one bundles like WAMP/XAMPP/OSPanel - just describe the services you need in one config file and run one command.
+Local development services for Windows 11, such as MariaDB, Redis, phpMyAdmin, etc., running in Docker inside WSL. It is a lightweight alternative to all-in-one bundles like WAMP/XAMPP/OSPanel - just describe the services you need in one config file and run one command.
 
 ![WDT dashboard](assets/dashboard.png)
 
@@ -190,7 +190,7 @@ Extras, for when a module needs more:
 | Key | What it does |
 | --- | --- |
 | `command` | Replaces the image's command, e.g. to pass server flags. A string is split into arguments at spaces, and quotes keep an argument with spaces together; there is no shell. A list gives the arguments as they are. |
-| `files` | Read-only mounts: a file or folder → a path in the container. The source is a path in the repo (e.g. init scripts from `modules/<name>/`), on Windows (`D:/Pictures`) or in WSL, and it must exist. |
+| `files` | Read-only mounts: a file or folder → a path in the container, like `-v <source>:<path>` in Docker Hub examples. The source is a path in the repo (e.g. init scripts from `modules/<name>/`), on Windows (`D:/Pictures`) or in WSL, and it must exist. |
 | `healthcheck` | Shell command that exits with 0 while the service works. `wdt status` and the dashboard show the result. |
 | `snippets` | Ready-to-paste connection settings for the dashboard. |
 | `compose` | Any other [Docker Compose service fields](https://docs.docker.com/reference/compose-file/services/), merged over the ones WDT makes: objects merge key by key, and `volumes`, `ports`, `environment` and `labels` add to WDT's. |
